@@ -1,6 +1,6 @@
 # DaslafTorres.github.io
 
-Personal portfolio of **Daslaf Torres**, AI/LLM engineer. Bilingual (EN/ES), static.
+Personal portfolio of **Daslaf Torres Arteaga**, AI/LLM engineer. Bilingual (EN/ES), static.
 
 **Live:** <https://daslaftorres.github.io> · **Español:** <https://daslaftorres.github.io/es/>
 
@@ -63,4 +63,4 @@ There is no test suite; `npm run build` is the verification step.
 
 ## License
 
-MIT © 2026 Daslaf Torres
+MIT © 2026 Daslaf Torres Arteaga

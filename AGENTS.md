@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Personal portfolio of **Daslaf Torres**, AI/LLM engineer. Static site, bilingual EN/ES.
+Personal portfolio of **Daslaf Torres Arteaga**, AI/LLM engineer. Static site, bilingual EN/ES.
 
 ## Commands
 

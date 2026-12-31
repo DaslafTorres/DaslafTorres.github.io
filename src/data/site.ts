@@ -79,13 +79,13 @@ const en: Copy = {
   meta: {
     title: "Daslaf Torres — AI/LLM Engineer",
     description:
-      "I build applications with LLMs on real data: retrieval systems with measurable evaluation, citation-enforcing generation, and services that ship. Portfolio of Daslaf Torres, AI/LLM engineer in Chile.",
+      "I build applications with LLMs on real data: retrieval systems with measurable evaluation, citation-enforcing generation, and services that ship. Portfolio of Daslaf Torres Arteaga, AI/LLM engineer in Chile.",
   },
   nav: { label: "Primary", work: "Work", about: "About", contact: "Contact" },
   skip: "Skip to content",
   hero: {
-    eyebrow: "Portfolio · 2026",
-    name: "Daslaf Torres",
+    eyebrow: "Portfolio · 2026-2027",
+    name: "Daslaf Torres Arteaga",
     role: "AI/LLM Engineer",
     pitch:
       "I build applications with LLMs on real data — retrieval systems with measurable evaluation, citation-enforcing generation, and services that run in production.",
@@ -208,13 +208,13 @@ const es: Copy = {
   meta: {
     title: "Daslaf Torres — Ingeniero de IA/LLM",
     description:
-      "Construyo aplicaciones con LLMs sobre datos reales: sistemas de recuperación con evaluación medible, generación que exige citas y servicios en producción. Portafolio de Daslaf Torres, ingeniero de IA/LLM en Chile.",
+      "Construyo aplicaciones con LLMs sobre datos reales: sistemas de recuperación con evaluación medible, generación que exige citas y servicios en producción. Portafolio de Daslaf Torres Arteaga, ingeniero de IA/LLM en Chile.",
   },
   nav: { label: "Principal", work: "Proyectos", about: "Sobre mí", contact: "Contacto" },
   skip: "Ir al contenido",
   hero: {
-    eyebrow: "Portafolio · 2026",
-    name: "Daslaf Torres",
+    eyebrow: "Portafolio · 2026-2027",
+    name: "Daslaf Torres Arteaga",
     role: "Ingeniero de IA/LLM",
     pitch:
       "Construyo aplicaciones con LLMs sobre datos reales — sistemas de recuperación con evaluación medible, generación que exige citas y servicios que corren en producción.",

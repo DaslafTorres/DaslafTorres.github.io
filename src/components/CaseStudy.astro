@@ -1,19 +1,19 @@
 ---
 import Footer from "./Footer.astro";
-import Header from "./Header.astro";
-import { caseCopy } from "../data/case-study";
-import { DEMO_URL, homePath, REPO_URL, type Lang } from "../data/site";
+import { repoAuditCasePath, type Lang } from "../data/site";
 
 interface Props {
   lang: Lang;
+  data?: any;
+  altPath?: string;
 }
 
 const { lang } = Astro.props;
-const c = caseCopy[lang];
-const home = homePath(lang);
+// Repo-audit case study data is embedded directly in the page components
+const home = repoAuditCasePath(lang);
 ---
 
-<Header lang={lang} altPath={lang === "en" ? "/es/work/criptolex-cl/" : "/work/criptolex-cl/"} />
+<Header lang={lang} altPath={lang === "en" ? "/es/" : "/"} />
 
 <main id="main">
   <div class="wrap case-head">
@@ -56,11 +56,9 @@ const home = homePath(lang);
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              {c.results.columns.map((column) => (
-                <th scope="col">{column}</th>
-              ))}
-            </tr>
+            {c.results.columns.map((column) => (
+              <th scope="col">{column}</th>
+            ))}
           </thead>
           <tbody>
             {
@@ -79,8 +77,10 @@ const home = homePath(lang);
       <h2>{c.closing.title}</h2>
       <p>{c.closing.paragraph}</p>
       <div class="links">
-        <a href={REPO_URL} target="_blank" rel="noopener">GitHub ↗</a>
-        <a href={DEMO_URL} target="_blank" rel="noopener">Live demo ↗</a>
+        <a href={c.links.repo} target="_blank" rel="noopener">GitHub ↗</a>
+        <a href={c.links.case} target="_blank" rel="noopener">Caso de estudio ↗</a>
+        <a href={c.links.replay} target="_blank" rel="noopener">Replay público ↗</a>
+        <a href={c.links.demo} target="_blank" rel="noopener">Demo ↗</a>
       </div>
       <a class="back" href={home}>← {c.back}</a>
     </article>

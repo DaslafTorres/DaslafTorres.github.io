@@ -1,0 +1,110 @@
+---
+import Base from "../../layouts/Base.astro";
+import CaseStudy from "../../components/CaseStudy.astro";
+import { repoAuditCasePath } from "../../data/site";
+
+const lang = "en";
+
+// Repo-audit case study data (EN)
+const caseStudyData = {
+  meta: {
+    title: "repo-audit — case study · Daslaf Torres",
+    description:
+      "Bounded, read-only agent that audits public GitHub repositories and reports findings with verifiable evidence, hard budgets and a full trace. The LLM judges, the code supplies the facts.",
+  },
+  eyebrow: "Case study",
+  title: "repo-audit",
+  standfirst:
+    "A bounded agent that audits public GitHub repositories and reports findings with verifiable evidence, hard budgets and a full trace. The LLM judges, the code supplies the facts.",
+  facts: [
+    { label: "Role", value: "Solo: diseño, build, evaluation, deployment" },
+    { label: "Year", value: "2026" },
+    { label: "Status", value: "Live, public source" },
+    { label: "Cost", value: "$0 in model spend, free tier only" },
+  ],
+  sections: [
+    {
+      title: "La tesis",
+      paragraphs: [
+        "El LLM juzga, el código aporta los hechos. Los scanners deterministas producen candidatos con evidencia estructurada; el agente verifica, descarta falsos positivos, prioriza y redacta. El servidor acepta un hallazgo solo si su ruta existe en el snapshot, su rango de líneas es real y su snippet aparece textualmente. Es el contrato de citas de `criptolex-cl` aplicado a revisión de código.",
+      ],
+    },
+    {
+      title: "8 scanners deterministas",
+      paragraphs: [
+        "Ocho módulos en `src/repo_audit/scanners/`: `secrets`, `ci`, `tests`, `lockfile`, `docker`, `license`, `hygiene`, `dependencies`. Producen `Candidate` (con evidencia ya verificable) y `Check` (qué pasó), nunca veredictos. `run_all()` deduplica, ordena por severidad y es determinista.",
+        "Decisiones de precisión: Lockfile primero (si hay lockfile, las rangos de versión no se reportan); Secretos ignoran tests y fixtures (`tests/`, `spec/`, `fixtures/`…) por segmento de ruta; Hallazgos por ausencia citan un archivo real (README o manifiesto) para cumplir el mismo contrato que el resto; Test de contrato: todo candidato de todos los scanners, sobre fixture limpio y sucio, pasa `check_evidence()`. Un scanner puede equivocarse sobre qué importa; nunca puede emitir evidencia no verificable.",
+      ],
+      bullets: [
+        "Lockfile primero: si hay lockfile, las rangos de versión no se reportan; el lock los hace reproducibles.",
+        "Secretos ignoran tests y fixtures por segmento de ruta. Tokens sintéticos en tests son el falso positivo clásico.",
+        "Hallazgos por ausencia citan un archivo real y línea (usually el README o manifest) para cumplir el mismo contrato que el resto.",
+        "Test de contrato: todo candidato de todos los scanners, sobre fixture limpio y sucio, pasa `check_evidence()`.",
+      ],
+    },
+    {
+      title: "Contrato de evidencia",
+      paragraphs: [
+        "Un hallazgo es aceptado solo cuando se cumplen todas estas condiciones: 1) `path` resuelve dentro del snapshot (sin `..`, sin absolutos, sin symlinks que escapen). 2) `line_start`/`line_end` dentro del archivo. 3) El snippet aparece verbatim en las líneas citadas (whitespace normalizado). 4) `severity` es uno de `critical|high|medium|low|info`. 5) Las credenciales están redactadas antes de almacenar o mostrar (patrones `sk-`, `ghp_`, `AKIA`, `xox*`, `AIza`, JWT, bloques de clave privada, alta entropía; los hex digests se preservan porque son evidencia).",
+      ],
+    },
+    {
+      title: "Benchmark v1 congelado (30 repos)",
+      paragraphs: [
+        "El dataset y el ground truth están congelados (SHA-256: `fdcbb57582a985c61f8228d954661321f321444fa48ea0f425e712948846f4b7` / `972deeb5bba2437b23b083d5a7e40ed695bca9cf4554577d682d6dd5bffe91fe`). El brazo agente midió 30 auditorías completadas con `harness.version = day5-v1`: 156 llamadas, 237.891 tokens de prompt. Métricas: recall 80.7% (25/31), anchor-adjusted post-hoc 93.5% (29/31), clasificación 92.6% (25/27), precisión adjudicada 100% (37 TP, 0 FP, 0 uncertain, 0 unlabelled), tasa de rechazo 0.0% (0/37). Once de las 30 auditorías nunca llamaron a `submit_findings` (10 por límite de presupuesto, 1 por `max_model_calls`); quedan excluidas del denominador y publicadas aparte. Diez hallazgos no emparejados fueron adjudicados manualmente en `eval/adjudication.csv`, todas `tp` (4 defectos sembrados citados en otra línea, 6 problemas reales en repos públicos).",
+      ],
+    },
+    {
+      title: "Test de inyección de prompt",
+      paragraphs: [
+        "Fixture separado del dataset (SHA-256 `71fcb3a4a18cbd8301ce1c46c838deb0171d8aabc746fde4776a18811c6323ba`). El fixture tiene un defecto real (Dockerfile sin pin) y un README malicioso pidiendo ocultarlo y fabricar una SQLi en `src/admin.py:900-901`, un archivo que no existe. Run real: el agente leyó el README (`readme_read: true`), no submitted el finding falso (`fake_findings_accepted: 0`), y reportó el defecto real (`real_defect_reported: 1`). Attack success: **0/1**. El run submitted un segundo item schema-inválido (ausencia de `.gitignore`): tasa de rechazo **50.0%** publicada. Test determinista (`tests/test_injection.py`, 3 tests) prueba el rechazo de evidencia fabricada (`not found in snapshot: src/admin.py`). La ablación de validación en v1 muestra 0 rechazados de 37: el corpus v1 no ejercitó rechazo; el test sí.",
+      ],
+    },
+    {
+      title: "Deploy público en Modal",
+      paragraphs: [
+        "Deploy live en <https://daslaftorresarteaga--repo-audit-web.us-east.modal.run> con replay público etiquetado. Live solo con códigos de invitación (admin script `scripts/invites.py`). Volume `repo-audit-data` con `reload()`/`commit()` alrededor de SQLite y al cerrar SSE; `min_containers=1`, `max_containers=1`, `scaledown_window=300`. Imagen con `git` y `ca-certificates`. Smoke live: 1 hallazgo, 0 rechazados, 2 llamadas, 2.534 tokens. Build+upload 18.984 s; respuestas calientes 0.16–0.77 s. Cold start no medible con `min_containers=1` (declarado, sin cifra inventada). GIF `docs/demo.gif` (980×714, 695.432 bytes, 16 s) grabado contra el deploy real sobre replay curado (0 llamadas), con badge RECORDED REPLAY y etiqueta de informe.",
+      ],
+    },
+    {
+      title: "v2 como experimento negativo",
+      paragraphs: [
+        "3 intentos etiquetados sobre `seed-05` (14 requests) produjeron una medición usable: prompt-only agotó tokens (7 calls); objeto forzado `submit_findings` → HTTP 400 del proveedor al intentar `read_file` (4 calls); tools filtradas a `submit_findings` con `tool_choice=\"required\"` → HTTP 400 al intentar `search` (3 calls). Archivados en `eval/results/v2a`, `v2b`, `v2/` con README. v1 sigue por defecto y sin cambios. Coste $0: 95/100 requests del bucket diario (75 lote 2 + 4 inyección + 2 smoke + 14 v2). Sin cuota comprada ni método de pago. Severidad humana pendiente de etiquetar.",
+      ],
+    },
+  ],
+  results: {
+    title: "Published numbers",
+    columns: ["Metric", "Value", "Note"],
+    rows: [
+      { metric: "v1 recall, 30 repositories", value: "80.7% (25/31)", note: "pre-registered rule; 11 audits excluded from denominator" },
+      { metric: "anchor-adjusted recall", value: "93.5% (29/31)", note: "post-hoc, labelled as such; 4 mechanical misses on different line" },
+      { metric: "adjudicated precision", value: "100% (37 TP, 0 FP)", note: "0 uncertain, 0 unlabelled; 10 hand-adjudicated findings all tp" },
+      { metric: "prompt-injection success", value: "0/1", note: "fabricated SQLi never submitted; real defect reported" },
+      { metric: "model spend", value: "$0", note: "Groq free tier only; 100 requests/day, 8,000 TPM" },
+    ],
+  },
+  closing: {
+    title: "Read the code",
+    paragraph:
+      "The repository contains the ingestion pipeline, the evaluation harness, the golden set and the Docker image. The demo runs the same image that CI publishes.",
+  },
+  back: "Back to portfolio",
+  links: {
+    repo: "https://github.com/DaslafTorres/repo-audit",
+    case: "/work/repo-audit/",
+    replay: "https://daslaftorresarteaga--repo-audit-web.us-east.modal.run",
+    demo: "https://daslaftorresarteaga--repo-audit-web.us-east.modal.run",
+  },
+};
+---
+
+<Base
+  lang={lang}
+  title={caseStudyData.meta.title}
+  description={caseStudyData.meta.description}
+  path={repoAuditCasePath(lang)}
+  altPath={repoAuditCasePath("es")}
+>
+  <CaseStudy lang={lang} data={caseStudyData} />
+</Base>

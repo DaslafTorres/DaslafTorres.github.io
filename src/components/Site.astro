@@ -1,15 +1,7 @@
 ---
 import Footer from "./Footer.astro";
 import Header from "./Header.astro";
-import {
-  casePath,
-  copy,
-  DEMO_URL,
-  EMAIL,
-  GITHUB_URL,
-  REPO_URL,
-  type Lang,
-} from "../data/site";
+import { casePath, copy, CRIPTOLEX_DEMO_URL, EMAIL, GITHUB_URL, REPO_URL, type Lang } from "../data/site";
 
 interface Props {
   lang: Lang;
@@ -20,7 +12,7 @@ const c = copy[lang];
 const caseStudy = casePath(lang);
 ---
 
-<Header lang={lang} altPath={lang === "en" ? "/es/" : "/"} />
+<Header lang={lang} altPath={lang === "en" ? "/es/work/criptolex-cl/" : "/work/criptolex-cl/"} />
 
 <main id="main">
   <section class="wrap hero">
@@ -30,7 +22,7 @@ const caseStudy = casePath(lang);
     <p class="pitch">{c.hero.pitch}</p>
     <p class="availability">{c.hero.availability}</p>
     <div class="actions">
-      <a class="btn btn-primary" href={DEMO_URL} target="_blank" rel="noopener">
+      <a class="btn btn-primary" href={CRIPTOLEX_DEMO_URL} target="_blank" rel="noopener">
         {c.hero.primaryCta}
         <span aria-hidden="true">↗</span>
       </a>
@@ -39,49 +31,51 @@ const caseStudy = casePath(lang);
   </section>
 
   <section class="wrap section" id="work">
-    <article class="card">
-      <div class="card-body">
-        <p class="eyebrow">{c.featured.label}</p>
-        <div class="card-top">
-          <h2 class="card-title">
-            criptolex-cl <span>· {c.featured.tagline}</span>
-          </h2>
-        </div>
-        <p class="summary">{c.featured.summary}</p>
+    {c.projects.map((project, i) => (
+      <article class="card" key={i}>
+        <div class="card-body">
+          <p class="eyebrow">{project.label}</p>
+          <div class="card-top">
+            <h2 class="card-title">
+              {project.title} <span>· {project.tagline}</span>
+            </h2>
+          </div>
+          <p class="summary">{project.summary}</p>
 
-        <ul class="metrics">
-          {
-            c.featured.metrics.map((metric) => (
+          <ul class="metrics">
+            {project.metrics.map((metric) => (
               <li>
                 <span class="metric-value">{metric.value}</span>
                 <span class="metric-label">{metric.label}</span>
               </li>
-            ))
-          }
-        </ul>
+            ))}
+          </ul>
 
-        <ul class="stack" aria-label={c.featured.stackLabel}>
-          {c.featured.stack.map((item) => <li>{item}</li>)}
-        </ul>
+          <ul class="stack" aria-label={project.stackLabel}>
+            {project.stack.map((item) => <li>{item}</li>)}
+          </ul>
 
-        <div class="links">
-          <a href={DEMO_URL} target="_blank" rel="noopener">{c.featured.demo} ↗</a>
-          <a href={REPO_URL} target="_blank" rel="noopener">{c.featured.repo} ↗</a>
-          <a href={caseStudy}>{c.featured.case} →</a>
+          <div class="links">
+            {project.links.map((link) => (
+              <a href={link.href} target="_blank" rel="noopener">
+                {link.label} ↗
+              </a>
+            ))}
+          </div>
         </div>
-      </div>
-      <figure class="demo">
-        <img
-          src="/demo.gif"
-          alt={c.featured.caption}
-          width="880"
-          height="619"
-          loading="lazy"
-          decoding="async"
-        />
-        <figcaption>{c.featured.caption}</figcaption>
-      </figure>
-    </article>
+        <figure class="demo">
+          <img
+            src={project.image.src}
+            alt={project.image.alt}
+            width={project.image.width}
+            height={project.image.height}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>{project.image.caption}</figcaption>
+        </figure>
+      </article>
+    ))}
   </section>
 
   <section class="wrap section" id="next">
